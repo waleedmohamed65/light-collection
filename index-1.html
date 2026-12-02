@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رحلة اكتشاف أسرار الضوء</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0f2a4a;--navy2:#17406e;--gold:#f5b82e;--gold2:#ffd86b;--white:#fff;--ok:#1f9d55;--bad:#d64545;--ink:#10243d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+*{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;font-family:'Tajawal','Segoe UI',Tahoma,Arial,sans-serif;background:radial-gradient(circle at 50% 0,var(--navy2),var(--navy) 70%) fixed;color:var(--white);font-size:20px}
+#app{max-width:860px;margin:0 auto;padding:16px}
+.card{background:var(--white);color:var(--ink);border-radius:22px;border:4px solid var(--gold);padding:22px;box-shadow:0 10px 30px #0006;animation:pop .4s}
+.center{text-align:center}
+h1{font-size:clamp(28px,6vw,44px);margin:8px 0;color:var(--gold2)}
+h2{font-size:clamp(22px,4.5vw,32px);margin:8px 0}
+.card h2{color:var(--navy)}
+.btn{font:inherit;font-weight:800;font-size:22px;background:linear-gradient(var(--gold2),var(--gold));color:var(--navy);border:0;border-radius:16px;padding:14px 30px;cursor:pointer;box-shadow:0 5px 0 #b78512;margin:10px 4px;min-height:52px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b78512}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input{font:inherit;font-size:22px;padding:14px;border-radius:14px;border:3px solid var(--navy2);width:100%;max-width:380px;text-align:center}
+.hud{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+.chip{background:#ffffff1f;border:2px solid var(--gold);border-radius:14px;padding:6px 14px;font-weight:700;font-size:17px}
+.bar{height:18px;background:#ffffff30;border-radius:10px;overflow:hidden;border:2px solid var(--gold);margin:6px 0 14px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .6s}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.lv{background:var(--white);color:var(--ink);border:4px solid var(--gold);border-radius:20px;padding:14px;text-align:center;cursor:pointer;font:inherit;position:relative;transition:transform .2s}
+.lv:hover:not(.locked){transform:scale(1.03)}
+.lv.locked{filter:grayscale(1);opacity:.65;cursor:not-allowed;border-color:#999}
+.lv.done{border-color:var(--ok)}
+.lv b{display:block;font-size:22px;color:var(--navy)}
+.lv small{display:block;font-weight:700;margin-top:4px}
+.num{position:absolute;top:8px;right:10px;background:var(--navy);color:var(--gold2);border-radius:50%;width:34px;height:34px;line-height:34px;font-weight:800}
+.badge{display:inline-block;width:90px;height:90px;border-radius:50%;position:relative;border:6px solid var(--gold);box-shadow:0 0 0 4px var(--navy),0 6px 14px #0004;font-size:44px;line-height:78px;color:#fff}
+.badge.big{width:150px;height:150px;font-size:76px;line-height:138px;animation:spin 1s}
+.badge.sm{width:70px;height:70px;font-size:34px;line-height:58px}
+.q{font-size:clamp(22px,4.5vw,30px);font-weight:800;line-height:1.7;margin:12px 0}
+.opt{display:block;width:100%;text-align:right;font:inherit;font-weight:700;font-size:22px;background:#eef4fb;color:var(--ink);border:3px solid var(--navy2);border-radius:16px;padding:14px 16px;margin:10px 0;cursor:pointer;min-height:56px}
+.opt:hover:not(:disabled){background:#dcecff}
+.opt.good{background:#d3f5e0;border-color:var(--ok)}
+.opt.wrong{background:#fde0e0;border-color:var(--bad);animation:shake .4s}
+.tf{display:flex;gap:14px}.tf .opt{text-align:center;font-size:28px}
+.msg{font-weight:800;font-size:24px;min-height:36px;margin:8px 0}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--bad)}
+.badges{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0}
+.badges div{font-size:14px;font-weight:700;width:96px}
+.lens{width:min(260px,70%);margin:0 auto;display:block}
+.fall{position:fixed;top:-40px;font-size:28px;pointer-events:none;animation:fall linear forwards;z-index:9}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+@keyframes spin{from{transform:rotate(-200deg) scale(.2)}to{transform:none}}
+@keyframes shake{25%{transform:translateX(8px)}75%{transform:translateX(-8px)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(max-width:520px){body{font-size:18px}.tf{flex-direction:column}.btn{width:100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ===== البيانات =====
+const LEVELS=[
+{name:"مكتشف العدسة",badge:"مستكشف العدسات",icon:"🔍",color:"#2f7fd1",pts:10,
+ mcq:{q:"ما الأداة المستخدمة في تجميع ضوء الشمس؟",o:["المرآة المستوية.","العدسة المكبرة.","مقياس الحرارة.","المصباح الكهربائي."],a:1},
+ tf:{q:"تُستخدم العدسة المكبرة في تجربة تجميع ضوء الشمس.",a:true}},
+{name:"مستكشف أسرار الضوء",badge:"مستكشف الضوء",icon:"☀️",color:"#e69a0b",pts:10,
+ mcq:{q:"ماذا يحدث للمنطقة التي يتركز فيها ضوء الشمس عند استخدام العدسة المكبرة؟",o:["تصبح أقل سطوعًا وبرودة.","لا يحدث أي تغير.","تصبح أكثر سطوعًا ودفئًا.","تختفي أشعة الشمس تمامًا."],a:2},
+ tf:{q:"يؤدي تجميع ضوء الشمس في نقطة صغيرة إلى زيادة درجة الحرارة في تلك المنطقة.",a:true}},
+{name:"خبير البؤرة",badge:"خبير البؤرة",icon:"🎯",color:"#7b4fc9",pts:10,
+ mcq:{q:"متى ترتفع درجة الحرارة أكثر في تجربة تجميع الضوء؟",o:["عندما يتوزع الضوء على مساحة واسعة.","عندما يتركز الضوء في مساحة صغيرة.","عندما تكون المنطقة مظلمة تمامًا.","عندما نبتعد عن المنطقة التي يتركز فيها الضوء."],a:1},
+ tf:{q:"كلما صغرت مساحة تجميع الضوء، انخفضت درجة الحرارة.",a:false}},
+{name:"حارس السلامة",badge:"حارس السلامة",icon:"🛡️",color:"#1f9d55",pts:10,
+ mcq:{q:"أي السلوكيات التالية يُعد احتياطًا صحيحًا للسلامة؟",o:["النظر مباشرة إلى الشمس باستخدام العدسة المكبرة.","توجيه الضوء المركّز نحو العين.","تجنب النظر مباشرة إلى الشمس أو إلى نقطة الضوء المركّز.","توجيه العدسة نحو ملابس أحد الزملاء."],a:2},
+ tf:{q:"من الآمن النظر مباشرة إلى الشمس باستخدام العدسة المكبرة.",a:false}},
+{name:"عالم الملاحظات",badge:"عين الملاحظ الذكي",icon:"👁️",color:"#0e8fa3",pts:10,
+ mcq:{q:"أي وصف يدل على أن الضوء قد تركز في مساحة صغيرة؟",o:["بقعة ضوء واسعة ومنتشرة.","بقعة ضوء صغيرة ومركزة.","عدم وجود ضوء في المكان.","وجود ظل دون أي ضوء."],a:1},
+ tf:{q:"يمكن استخدام الصور للمقارنة بين الضوء الموزع والضوء المجمع.",a:true}},
+{name:"بطل تجميع الضوء",badge:"بطل تجميع الضوء",icon:"🏆",color:"#c0392b",pts:20,
+ mcq:{q:"بعد مشاهدة خطوات تجربة تجميع الضوء، ما الإجراء المناسب لتحديد النتيجة؟",o:["تسجيل الملاحظات بعد مشاهدة التجربة.","كتابة النتيجة قبل مشاهدة التجربة.","تجاهل التغيرات التي تظهر.","حذف الصور المستخدمة في التجربة."],a:0},
+ tf:{q:"تُسجَّل الملاحظات بعد مشاهدة التجربة وملاحظة نتائجها.",a:true}}
+];
+const LET=["أ","ب","ج","د"], TOTAL=70;
+
+// ===== الحالة =====
+const fresh=()=>({screen:"start",name:"",done:[false,false,false,false,false,false],points:0,level:0,q:0,fb:null,wrongIdx:-1,rightIdx:-1,gain:0});
+let S=fresh();
+const $=document.getElementById("app");
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const doneCount=()=>S.done.filter(Boolean).length;
+const isOpen=i=>i===0||S.done[i-1];
+const badge=(i,c="")=>`<span class="badge ${c}" style="background:radial-gradient(circle at 35% 30%,#fff8,${LEVELS[i].color} 60%)" title="${LEVELS[i].badge}">${LEVELS[i].icon}</span>`;
+
+// ===== مؤثرات =====
+function confetti(n=30){const e=["⭐","✨","🌟","☀️","🎉"];for(let i=0;i<n;i++){const d=document.createElement("span");d.className="fall";d.textContent=e[i%e.length];d.style.left=Math.random()*100+"vw";d.style.animationDuration=(2+Math.random()*2)+"s";d.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),5000);}}
+const lensSVG=`<svg class="lens" viewBox="0 0 260 200" aria-hidden="true"><defs><radialGradient id="g" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#9fd3ff"/></radialGradient></defs>
+<g stroke="#ffd86b" stroke-width="5" stroke-linecap="round"><line x1="10" y1="20" x2="95" y2="95"/><line x1="10" y1="60" x2="90" y2="100"/><line x1="25" y1="0" x2="100" y2="88"/><line x1="170" y1="100" x2="240" y2="30" stroke-dasharray="2 10"/></g>
+<circle cx="130" cy="105" r="48" fill="url(#g)" stroke="#f5b82e" stroke-width="9"/><line x1="165" y1="140" x2="220" y2="190" stroke="#f5b82e" stroke-width="14" stroke-linecap="round"/><circle cx="130" cy="105" r="8" fill="#ffd86b"/></svg>`;
+
+// ===== الواجهة =====
+function hud(){const pct=Math.round(doneCount()/6*100);
+return `<div class="hud"><span class="chip">👤 ${esc(S.name)}</span><span class="chip">⭐ النقاط: ${S.points} / ${TOTAL}</span><span class="chip">✅ المستويات: ${doneCount()} / 6</span><span class="chip">🏅 الشارات: ${doneCount()}</span></div>
+<div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>`;}
+
+function render(){
+ const f={start:vStart,name:vName,map:vMap,quiz:vQuiz,reward:vReward,final:vFinal}[S.screen];
+ $.innerHTML=f(); window.scrollTo(0,0);
+ const inp=document.getElementById("nm"); if(inp){inp.focus();inp.addEventListener("keydown",e=>{if(e.key==="Enter")submitName()});}
+}
+function vStart(){return `<div class="card center" style="background:transparent;border-color:var(--gold);color:#fff">${lensSVG}<h1>رحلة اكتشاف أسرار الضوء</h1><p>مرحبًا أيها المستكشف الصغير! هيا نكتشف معًا كيف يتجمع الضوء.</p><button class="btn" onclick="go('name')">ابدأ الرحلة</button></div>`;}
+function vName(){return `<div class="card center"><h2>أهلًا بك في رحلة اكتشاف أسرار الضوء</h2><p>اكتب اسمك:</p><input id="nm" maxlength="30" placeholder="اسم التلميذ" value="${esc(S.name)}" autocomplete="off"><div class="msg no" id="nerr"></div><button class="btn" onclick="submitName()">ابدأ المغامرة</button></div>`;}
+function submitName(){const v=document.getElementById("nm").value.trim();if(!v){document.getElementById("nerr").textContent="من فضلك اكتب اسمك أولًا";return;}S.name=v;go("map");}
+function vMap(){
+ const cards=LEVELS.map((l,i)=>{const st=S.done[i]?"done":isOpen(i)?"open":"locked";
+  const label=st==="done"?"✅ مكتمل":st==="open"?"🔓 مفتوح":"🔒 مغلق";
+  return `<button class="lv ${st}" onclick="openLevel(${i})" ${st==="locked"?'aria-disabled="true"':""}><span class="num">${i+1}</span>${badge(i)}<b>${l.name}</b><small>${l.badge}</small><small>${label}</small></button>`}).join("");
+ return hud()+`<h2 class="center">خريطة المستويات</h2><div class="map">${cards}</div>${doneCount()===6?'<div class="center"><button class="btn" onclick="go(\'final\')">شاهد النتيجة النهائية</button></div>':""}`;}
+function openLevel(i){if(!isOpen(i))return;S.level=i;if(S.done[i]){S.gain=0;go("reward");return;}S.q=0;S.fb=null;S.wrongIdx=-1;S.rightIdx=-1;go("quiz");}
+function vQuiz(){
+ const L=LEVELS[S.level],Q=S.q===0?L.mcq:L.tf,locked=S.fb==="ok";
+ let opts;
+ if(S.q===0)opts=Q.o.map((t,i)=>`<button class="opt ${i===S.rightIdx?"good":i===S.wrongIdx?"wrong":""}" ${locked?"disabled":""} onclick="answer(${i})">${LET[i]}) ${t}</button>`).join("");
+ else opts=`<div class="tf">${[[true,"صح"],[false,"خطأ"]].map(([v,t],i)=>`<button class="opt ${i===S.rightIdx?"good":i===S.wrongIdx?"wrong":""}" ${locked?"disabled":""} onclick="answer(${i})">${i===0?"✔":"✘"} ${t}</button>`).join("")}</div>`;
+ const msg=S.fb==="ok"?'<div class="msg ok">إجابة صحيحة، أحسنت! 🌟</div>':S.fb==="no"?'<div class="msg no">إجابة غير صحيحة، حاول مرة أخرى</div>':'<div class="msg"></div>';
+ const next=locked?`<button class="btn" onclick="next()">${S.q===0?"السؤال التالي":"إكمال المستوى"}</button>`:"";
+ return hud()+`<div class="card"><div class="chip" style="color:var(--navy);border-color:var(--navy2)">المستوى ${S.level+1}: ${L.name} — السؤال ${S.q+1} من 2</div><div class="q">${Q.q}</div>${opts}${msg}<div class="center">${next}</div></div>`;}
+function answer(i){
+ if(S.fb==="ok")return;
+ const L=LEVELS[S.level],ok=S.q===0?i===L.mcq.a:(i===0)===L.tf.a;
+ if(ok){S.fb="ok";S.rightIdx=i;S.wrongIdx=-1;confetti(12);}else{S.fb="no";S.wrongIdx=i;S.rightIdx=-1;}
+ render();
+}
+function next(){
+ if(S.fb!=="ok")return;
+ if(S.q===0){S.q=1;S.fb=null;S.wrongIdx=S.rightIdx=-1;render();return;}
+ // إكمال المستوى: النقاط تُضاف مرة واحدة فقط
+ if(!S.done[S.level]){S.done[S.level]=true;S.points+=LEVELS[S.level].pts;S.gain=LEVELS[S.level].pts;}else S.gain=0;
+ go("reward");
+}
+function vReward(){
+ const L=LEVELS[S.level],last=S.level===5&&doneCount()===6;
+ return hud()+`<div class="card center"><h2>${S.gain?"🎉 تهانينا يا "+esc(S.name)+"!":"شارتك يا "+esc(S.name)}</h2>${badge(S.level,"big")}<h2>${L.badge}</h2><p>${S.gain?"لقد اكتسبت <b>"+S.gain+" نقطة</b>":"سبق أن حصلت على هذه الشارة"}</p><p>إجمالي نقاطك: <b>${S.points}</b> من ${TOTAL}</p>
+ ${last?`<button class="btn" onclick="go('final')">شاهد النتيجة النهائية</button>`:""}<button class="btn" onclick="go('map')">العودة إلى خريطة المستويات</button></div>`;}
+function vFinal(){
+ return `<div class="card center"><h2>🏆 تهانينا! أصبحت بطل تجميع الضوء</h2><p style="font-size:26px;font-weight:800">${esc(S.name)}</p><p>إجمالي النقاط: <b>${S.points}</b> من ${TOTAL}</p><p>المستويات المكتملة: <b>${doneCount()}</b> من 6</p>
+ <div class="badges">${LEVELS.map((l,i)=>`<div>${badge(i,"sm")}<br>${l.badge}</div>`).join("")}</div><p style="font-weight:800;color:var(--ok)">🏅 حصلت على الشارات الست!</p><p>أحسنت يا بطل! لقد اكتشفت أسرار الضوء وأصبحت مستكشفًا ماهرًا.</p><button class="btn" onclick="restart()">إعادة اللعب</button></div>`;}
+function restart(){S=fresh();render();}
+function go(s){S.screen=s;render();if(s==="reward"&&S.gain)confetti(30);if(s==="final")confetti(60);}
+render();
+</script>
+</body>
+</html>
